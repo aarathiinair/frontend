@@ -1,0 +1,19 @@
+<header>
+  <img src="../../../../assets/Bitzer.png" alt="Bitzer" class="app-logo">
+</header>
+<div class="login-container">
+  <div class="login-box sso-box">
+    <h2 class="login-title">Admin Console Login</h2>
+    
+    <p class="sso-description">Click below to authenticate using your corporate account.</p>
+
+    <button mat-flat-button color="primary" (click)="onSSOLogin()" class="login-button">
+      <mat-icon>login</mat-icon>
+      LOGIN VIA SSO
+    </button>
+
+    <div *ngIf="errorMessage" class="error-message-box">
+      {{ errorMessage }}
+    </div>
+  </div>
+</div>

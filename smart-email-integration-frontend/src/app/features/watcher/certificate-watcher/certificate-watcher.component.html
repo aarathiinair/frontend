@@ -1,0 +1,172 @@
+<app-image-banner></app-image-banner>
+
+<div class="certificate-container">
+    <div class="header-row">
+        <h2 class="title">{{ isAdding || isEditing ? (isEditing ? 'Edit Certificate' : 'Add Certificate') : 'Certificate Watcher' }}</h2>
+
+        <button mat-raised-button class="add-btn" (click)="startAdd()" *ngIf="!isAdding && !isEditing">
+            <mat-icon>add</mat-icon> Add Certificate
+        </button>
+    </div>
+
+    <div class="controls-row" *ngIf="!isAdding && !isEditing">
+        <mat-form-field appearance="outline" class="status-filter">
+            <mat-label>Filter by Status</mat-label>
+            <mat-select [(ngModel)]="selectedStatusFilter" (selectionChange)="onFilterChange()">
+                <mat-option value="">All Statuses</mat-option>
+                <mat-option *ngFor="let opt of statusOptions" [value]="opt">{{opt}}</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="search-field">
+            <input matInput [(ngModel)]="searchTerm" (keyup)="applySearch()" placeholder="Search by Certificate Name...">
+            <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+    </div>
+
+    <div class="spinner-container" *ngIf="isLoading">
+        <mat-progress-spinner mode="indeterminate" diameter="50"></mat-progress-spinner>
+    </div>
+
+    <div *ngIf="(isAdding || isEditing) && !isLoading" class="form-wrapper mat-elevation-z2">
+        <form [formGroup]="certificateForm" (ngSubmit)="saveCertificate()">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Certificate Name<span class="required-asterisk">*</span></label>
+                    <mat-form-field appearance="outline">
+                        <input matInput formControlName="certificate_name">
+                    </mat-form-field>
+                </div>
+
+                <div class="form-field">
+                    <label>Expiration Date<span class="required-asterisk">*</span></label>
+                    <mat-form-field appearance="outline">
+                        <input matInput [matDatepicker]="picker" formControlName="expiration_date">
+                        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                        <mat-datepicker #picker></mat-datepicker>
+                    </mat-form-field>
+                </div>
+
+                <div class="form-field">
+                    <label>Description</label>
+                    <mat-form-field appearance="outline">
+                        <input matInput formControlName="description">
+                    </mat-form-field>
+                </div>
+
+                <div class="form-field">
+                    <label>Usage</label>
+                    <mat-form-field appearance="outline">
+                        <input matInput formControlName="usage">
+                    </mat-form-field>
+                </div>
+
+                <div class="form-field">
+                    <label>Responsible Group<span class="required-asterisk">*</span></label>
+                    <mat-form-field appearance="outline">
+                        <input matInput formControlName="responsible_group">
+                    </mat-form-field>
+                </div>
+
+                <div class="form-field">
+                    <label>Teams Channel<span class="required-asterisk">*</span></label>
+                    <mat-form-field appearance="outline">
+                        <mat-select formControlName="teams_channel" placeholder="Select a channel">
+                            <mat-option *ngFor="let channel of teamsChannels" [value]="channel">
+                                {{channel}}
+                            </mat-option>
+                        </mat-select>
+                        <mat-hint *ngIf="teamsChannels.length === 0">
+                            No channels found. Add them via Configuration screen.
+                        </mat-hint>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button mat-raised-button type="button" class="reset-btn" (click)="resetForm()">Reset</button>
+                <div class="spacer"></div>
+                <button mat-stroked-button type="button" class="cancel-btn" (click)="cancel()">Cancel</button>
+                <button mat-raised-button color="primary" class="set-btn" type="submit"
+                    [disabled]="certificateForm.invalid">
+                    {{ isEditing ? 'Update' : 'Save' }}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div *ngIf="!isAdding && !isEditing && !isLoading" class="mat-elevation-z8 table-wrapper">
+        <mat-table [dataSource]="dataSource">
+            <ng-container matColumnDef="actions">
+                <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
+                <mat-cell *matCellDef="let row">
+                    <button class='edit-icon' mat-icon-button color="primary" (click)="startEdit(row)"
+                        matTooltip="Edit">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button class='delete-icon' mat-icon-button color="warn" (click)="deleteCertificate(row)"
+                        matTooltip="Delete">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </mat-cell>
+            </ng-container>
+            
+            <ng-container matColumnDef="certificate_name">
+                <mat-header-cell *matHeaderCellDef appResizable class="resizable-header">Certificate Name<div
+                        class="resize-handle"></div></mat-header-cell>
+                <mat-cell *matCellDef="let row"><strong>{{row.certificate_name}}</strong></mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="expiration_date">
+                <mat-header-cell *matHeaderCellDef appResizable class="resizable-header">Expiration Date<div
+                        class="resize-handle"></div></mat-header-cell>
+                <mat-cell *matCellDef="let row">{{row.expiration_date | date:'dd-MMM-yyyy'}}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="description">
+                <mat-header-cell *matHeaderCellDef appResizable class="resizable-header">Description<div
+                        class="resize-handle"></div></mat-header-cell>
+                <mat-cell *matCellDef="let row">
+                    <div class="scrollable-content">{{row.description || '-'}}</div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="usage">
+                <mat-header-cell *matHeaderCellDef appResizable class="resizable-header">Usage<div
+                        class="resize-handle"></div></mat-header-cell>
+                <mat-cell *matCellDef="let row">
+                    <div class="scrollable-content">{{row.usage || '-'}}</div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                <mat-header-cell *matHeaderCellDef appResizable class="resizable-header">Status<div
+                        class="resize-handle"></div></mat-header-cell>
+                <mat-cell *matCellDef="let row">
+                    <span class="status-chip" [ngClass]="row.status.toLowerCase().replace(' ', '-')">
+                        {{row.status}}
+                    </span>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="responsible_group">
+                <mat-header-cell *matHeaderCellDef appResizable class="resizable-header">Responsible Group<div
+                        class="resize-handle"></div></mat-header-cell>
+                <mat-cell *matCellDef="let row">{{row.responsible_group}}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="teams_channel">
+                <mat-header-cell *matHeaderCellDef appResizable class="resizable-header">Teams Channel<div
+                        class="resize-handle"></div></mat-header-cell>
+                <mat-cell *matCellDef="let row">{{row.teams_channel}}</mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+        </mat-table>
+
+        <mat-paginator [length]="totalRows" [pageSize]="pageSize" [pageIndex]="currentPage"
+            [pageSizeOptions]="[5, 10, 20]" (page)="onPageChange($event)">
+        </mat-paginator>
+    </div>
+</div>

@@ -1,0 +1,151 @@
+<app-image-banner></app-image-banner>
+<div class="report-container">
+    <h2>Data Report Generation</h2>
+
+    <form [formGroup]="reportForm" (ngSubmit)="fetchReportData()">
+        <div class="filters-grid">
+
+            <div class="form-field-wrapper">
+                <label class="static-input-label">Start Date<span class="required-asterisk">*</span></label>
+                <mat-form-field appearance="outline" class="custom-form-field">
+                    <input matInput [matDatepicker]="startPicker" formControlName="startDate" required>
+                    <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #startPicker></mat-datepicker>
+                </mat-form-field>
+            </div>
+
+            <div class="form-field-wrapper">
+                <label class="static-input-label">Start Time (HH:MM)<span class="required-asterisk">*</span></label>
+                <mat-form-field appearance="outline" class="custom-form-field">
+                    <input matInput type="time" formControlName="startTime" required>
+                    <mat-icon matSuffix>schedule</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <div class="form-field-wrapper">
+                <label class="static-input-label">End Date<span class="required-asterisk">*</span></label>
+                <mat-form-field appearance="outline" class="custom-form-field">
+                    <input matInput [matDatepicker]="endPicker" formControlName="endDate" required>
+                    <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #endPicker></mat-datepicker>
+                </mat-form-field>
+            </div>
+
+            <div class="form-field-wrapper">
+                <label class="static-input-label">End Time (HH:MM)<span class="required-asterisk">*</span></label>
+                <mat-form-field appearance="outline" class="custom-form-field">
+                    <input matInput type="time" formControlName="endTime" required>
+                    <mat-icon matSuffix>schedule</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <div class="form-field-wrapper">
+                <label class="static-input-label">Filter by Type</label>
+                <mat-form-field appearance="outline" class="custom-form-field">
+                    <mat-select formControlName="filterType">
+                        <mat-option [value]="null">All Types</mat-option>
+                        <mat-option *ngFor="let type of filterTypes" [value]="type">{{ type }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <div class="form-field-wrapper">
+                <label class="static-input-label">Filter by Priority</label>
+                <mat-form-field appearance="outline" class="custom-form-field">
+                    <mat-select formControlName="filterPriority">
+                        <mat-option [value]="null">All Priorities</mat-option>
+                        <mat-option *ngFor="let priority of filterPriorities" [value]="priority">{{ priority
+                            }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <div *ngIf="reportForm.errors" class="validation-errors">
+            <p *ngIf="reportForm.hasError('invalidRange')">
+                <mat-icon color="warn">error</mat-icon> <strong>{{ reportForm.getError('invalidRange') }}</strong>
+            </p>
+            <p *ngIf="reportForm.hasError('maxRangeExceeded')">
+                <mat-icon color="warn">error</mat-icon> <strong>{{ reportForm.getError('maxRangeExceeded') }}</strong>
+            </p>
+        </div>
+
+        <div class="actions-row">
+            <button mat-raised-button color="primary" type="submit" class="fetch-button"
+                [disabled]="reportForm.invalid || isLoading">
+                <mat-icon>search</mat-icon> Fetch Report Data
+                <mat-progress-spinner *ngIf="isLoading" [diameter]="20" mode="indeterminate"></mat-progress-spinner>
+            </button>
+
+            <button mat-raised-button color="accent" type="button" class="download-button" (click)="onDownloadReport()"
+                [disabled]="reportForm.invalid || totalRows === 0 || isLoading">
+                <mat-icon>download</mat-icon> Download Report (CSV)
+            </button>
+        </div>
+    </form>
+
+    <div class="mat-elevation-z8 report-table">
+        <mat-table [dataSource]="dataSource" matSort (matSortChange)="handleSortChange($event)">
+
+            <ng-container matColumnDef="received_at">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="received_at">Received At</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.received_at | date: 'medium' }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="sender">
+                <mat-header-cell *matHeaderCellDef>Sender</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.sender }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="subject">
+                <mat-header-cell *matHeaderCellDef>Subject</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.subject }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="type">Type</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.type }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="priority">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="priority">Priority</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.priority }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="jira_ticket">
+                <mat-header-cell *matHeaderCellDef>Jira Ticket</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.jiraticket_id || 'N/A' }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="timestamp">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="timestamp">Jira Created</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.timestamp | date: 'short' }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="assigned_to">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="assigned_to">Assigned To</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.assigned_to || 'Unassigned' }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="teams_channel">
+                <mat-header-cell *matHeaderCellDef >Teams Channel</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.teams_channel || 'N/A' }}</mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+            <ng-container *ngIf="!dataSource.data.length && totalRows === 0 && !isLoading">
+                <mat-footer-row *matFooterRowDef="['loading']" class="mat-row-no-data">
+                    <mat-footer-cell [attr.colspan]="displayedColumns.length">No data found for the selected
+                        criteria.</mat-footer-cell>
+                </mat-footer-row>
+            </ng-container>
+
+        </mat-table>
+
+        <mat-paginator [length]="totalRows" [pageSize]="currentPageSize" [pageSizeOptions]="[20, 50, 100]"
+            (page)="handlePageChange($event)" showFirstLastButtons>
+        </mat-paginator>
+    </div>
+</div>

@@ -1,0 +1,149 @@
+$primary-green: #3AAA35;
+$primary-blue: #215e98;
+$error-red: #dc3545;
+$text-color: #343a40;
+$border-color: #eee;
+$success-green: #28a745;
+$dark-grey: #3C3C3C;
+$light-gray: #f8f9fa;
+$edit-icon-grey: #6c757d;
+
+.trigger-list-page {
+  padding: 20px 40px;
+  background-color: #fff;
+  min-height: calc(100vh - 64px);
+  box-sizing: border-box;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: $primary-green;
+  margin-bottom: 25px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 25px;
+  align-items: center;
+}
+
+.filter-field {
+  width: 200px;
+
+  .mat-mdc-text-field-wrapper {
+    border-bottom: 1px solid #ccc !important;
+    background: none !important;
+
+    &.mdc-text-field--focused {
+      border-bottom: 2px solid $primary-green !important;
+    }
+  }
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline {
+  color: $border-color;
+}
+
+.mat-select-arrow {
+  color: $dark-grey;
+  width: 15px;
+  height: 15px;
+  margin-right: -10px;
+}
+
+
+.table-container {
+  overflow-x: auto;
+  border: 1px solid $border-color;
+  border-radius: 4px;
+  margin-bottom: 20px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+
+    .mat-mdc-header-row {
+      background-color: $dark-grey;
+    }
+
+    th.mat-mdc-header-cell {
+      color: white !important;
+      font-weight: 700;
+      padding: 12px 15px;
+      font-size: 0.95rem;
+    }
+
+    td.mat-mdc-cell {
+      padding: 12px 15px;
+      border-bottom: 1px solid #f0f0f0;
+      color: $text-color;
+      font-size: 0.9rem;
+    }
+
+    .mat-column-actions {
+      width: 100px;
+      text-align: center;
+    }
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: $edit-icon-grey;
+  font-style: italic;
+  background-color: #fafafa;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+
+  .edit-icon-button {
+    color: $edit-icon-grey;
+
+    &:hover {
+      color: $primary-green;
+      transform: scale(1.1);
+      transition: transform 0.1s ease;
+    }
+  }
+
+  .delete-icon-button {
+    color: $error-red;
+  }
+}
+
+.add-button-paginator-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.add-trigger-button {
+  height: 40px;
+  background-color: $primary-green !important;
+  color: #fff !important;
+  font-weight: 600;
+  padding: 0 25px;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: darken($primary-green, 5%) !important;
+  }
+
+  &:disabled {
+    background-color: lighten($primary-green, 20%) !important;
+    cursor: not-allowed;
+  }
+}
+
+mat-paginator {
+  background: transparent;
+  color: $text-color;
+}
